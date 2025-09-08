@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squad CN 服务器列表</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/servers.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>window.__API_BASE_URL__ = "http://38.207.142.81:5000";</script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>Squad CN 服务器列表</h1>
+                </div>
+                <div class="header-links">
+                    <a href="#" id="helpLink">
+                        <i class="fas fa-question-circle"></i>
+                        <span>帮助文档</span>
+                    </a>
+                    <a href="#" id="disclaimerLink">
+                        <i class="fas fa-file-alt"></i>
+                        <span>免责声明</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="dashboard-card primary">
+                <div class="dashboard-icon"><i class="fas fa-server"></i></div>
+                <div class="dashboard-content">
+                    <div class="dashboard-value" id="activeServers">0</div>
+                    <div class="dashboard-label">活跃服务器</div>
+                </div>
+            </div>
+            <div class="dashboard-card secondary">
+                <div class="dashboard-icon"><i class="fas fa-users"></i></div>
+                <div class="dashboard-content">
+                    <div class="dashboard-value" id="totalPlayers">0</div>
+                    <div class="dashboard-label">在线玩家</div>
+                </div>
+            </div>
+            <div class="dashboard-card accent">
+                <div class="dashboard-icon"><i class="fas fa-clock"></i></div>
+                <div class="dashboard-content">
+                    <div class="dashboard-value" id="lastUpdate">--:--:--</div>
+                    <div class="dashboard-label">最后更新</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="search-section">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="🔍 搜索服务器名称或IP" class="search-input">
+                </div>
+                <div class="action-buttons">
+                    <button id="filterBtn" class="action-btn filter-btn">
+                        <i class="fas fa-filter"></i>
+                        <span>过滤器</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <button id="refreshBtn" class="action-btn refresh-btn">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>刷新</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <div class="status-legend">
+                    <div class="legend-item" data-status="idle" title="点击筛选空闲服务器">
+                        <div class="status-indicator idle"></div>
+                        <span>空闲</span>
+                    </div>
+                    <div class="legend-item" data-status="near-full" title="点击筛选接近满员服务器">
+                        <div class="status-indicator near-full"></div>
+                        <span>接近满员</span>
+                    </div>
+                    <div class="legend-item" data-status="full" title="点击筛选满员服务器">
+                        <div class="status-indicator full"></div>
+                        <span>满员</span>
+                    </div>
+                </div>
+
+                <div class="filter-status">
+                    <span class="filter-tag active" id="cloneFilterTag" title="点击切换克隆服过滤">
+                        <i class="fas fa-shield-alt"></i>
+                        <span class="filter-text">过滤克隆服</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div id="filterModal" class="filter-modal">
+            <div class="filter-content">
+                <div class="filter-header">
+                    <h3>服务器过滤器</h3>
+                    <button id="closeFilterBtn" class="close-btn"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="filter-body">
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <div class="filter-label">语言</div>
+                            <div class="filter-dropdown">
+                                <select id="languageFilter" class="filter-select">
+                                    <option value="">所有语言</option>
+                                    <option value="chinese" selected>中文</option>
+                                    <option value="english">英语</option>
+                                    <option value="russian">俄语</option>
+                                    <option value="portuguese">葡萄牙语</option>
+                                    <option value="thai">泰语</option>
+                                    <option value="arabic">阿拉伯语</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <div class="filter-label">服务器类型</div>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-type="all">所有</button>
+                                <button class="filter-btn" data-type="licensed">认证服</button>
+                                <button class="filter-btn" data-type="custom">自定义服</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-footer">
+                    <button id="clearFiltersBtn" class="clear-filters-btn">清除过滤器</button>
+                    <button id="applyFiltersBtn" class="apply-filters-btn">应用过滤器</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="servers-container" id="serversList"></div>
+
+        <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+            <div class="loading-spinner"></div>
+            <span>正在加载服务器数据...</span>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText">加载失败，请稍后重试</span>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sorting.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/servers.js"></script>
+    <script src="js/ui-init.js"></script>
+    <script src="js/filter-modal.js"></script>
+    <script src="js/markdown-parser.js"></script>
+    <script src="js/modal-handler.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+
